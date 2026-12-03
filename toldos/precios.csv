@@ -1,0 +1,12 @@
+tipo,nombre,precio,minimo_m2,color,detalle
+material,Lona acrílica rayada verde,70000,4,#2e7d5b,Toldo de brazos extensibles con estructura incluida
+material,Lona acrílica lisa beige,65000,4,#cbb994,Toldo de brazos extensibles con estructura incluida
+material,Lona vinílica blanca,55000,4,#e7e6e1,Toldo de brazos extensibles con estructura incluida
+material,Screen microperforado gris,60000,4,#7d8186,Toldo de brazos extensibles con estructura incluida
+adicional,Motor con control remoto,350000,,,
+adicional,Sensor de viento,120000,,,
+instalacion,Colocación,60000,,,Por unidad
+zona,Centro,0,,,
+zona,Barrios alejados,15000,,,Traslado por pedido
+zona,Fuera de la ciudad,40000,,,Traslado por pedido
+rango,Rango de precio,12,,,Porcentaje que se suma a la base para el máximo
