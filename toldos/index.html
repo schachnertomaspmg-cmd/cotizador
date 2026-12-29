@@ -82,6 +82,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .error{background:#fdecea;color:#6b1a14;padding:12px 14px;border-radius:10px}
 @media(max-width:879px){.total{position:sticky;bottom:0;z-index:5;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.08)}.res{overflow:visible}.calc{display:flex;flex-direction:column}.res{order:-1;display:contents}.fig{border-radius:14px;border:1px solid var(--line);order:-1}.total{order:2;border:1px solid var(--line);border-radius:14px 14px 0 0;margin-inline:calc(-1*max(5vw,16px))}}
 @media(max-width:520px){.fig{min-height:210px}.total{gap:8px;padding-top:12px}.top a{padding:8px 12px}.par{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.par .cant{grid-column:1/-1}}
+dialog.vista{border:0;border-radius:16px;padding:0;max-width:min(440px,92vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.vista::backdrop{background:rgba(0,0,0,.5)}
+.vista .cab{background:#075e54;color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center;font-weight:700}
+.vista .cab i{width:34px;height:34px;border-radius:50%;background:#fff;color:#075e54;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.vista .chat{background:light-dark(#efe7dd,#0b141a);padding:18px 14px}
+.vista .burb{background:light-dark(#d9fdd3,#005c4b);color:light-dark(#111b21,#e9edef);border-radius:10px 0 10px 10px;padding:10px 12px;margin-left:auto;max-width:92%;white-space:pre-wrap;font-size:15px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.vista .pie{padding:14px 16px;display:grid;gap:10px;font-size:14px;color:var(--soft)}
+.vista .pie button{font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:11px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -137,6 +145,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <footer class="band"><div class="wrap"><span id="pie"></span><span id="tel"></span></div></footer>
 
+<dialog class="vista" id="vista" aria-labelledby="vistaTit">
+  <div class="cab"><i id="vistaLogo"></i><span id="vistaTit">WhatsApp del taller</span></div>
+  <div class="chat"><div class="burb" id="vistaMsg"></div></div>
+  <div class="pie"><span>Así le llega el pedido al taller. En la página real, este botón abre WhatsApp con el número del taller y el mensaje ya escrito.</span><button type="button" id="vistaCerrar">Volver al cotizador</button></div>
+</dialog>
 <script src="config.js"></script>
 <script>
 {
@@ -146,7 +159,7 @@ const ars = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L = Object.assign({anchoMin:20,anchoMax:350,altoMin:20,altoMax:350},C.limites||{});
 let P = {materiales:[],adicionales:[],zonas:[],instalacion:null,rango:12};
-let mat = 0, dibujar = () => {};
+let mat = 0, dibujar = () => {}, ultimoMsg = '';
 
 // --- Lectura de la planilla (CSV de Google Sheets publicado) ---
 function csvFilas(t){
@@ -202,6 +215,7 @@ function armarMarca(){
   $('pie').textContent=`${C.negocio||''}${C.ciudad?' · '+C.ciudad:''}`;
   $('tel').textContent=C.whatsappVisible?`WhatsApp ${C.whatsappVisible}`:'';
   $('demo').hidden=!C.demo;
+  if(C.avisoDemo)$('demo').textContent=C.avisoDemo;
   const base=`https://wa.me/${String(C.whatsapp||'').replace(/\D/g,'')}`;
   const hola=encodeURIComponent(`Hola ${C.negocio||''}, quería hacer una consulta.`);
   $('waTop').href=$('wa2').href=`${base}?text=${hola}`;
@@ -252,6 +266,7 @@ function armarWA(r,a,h,n,m,sel,z){
     z?`• Zona: ${z.nombre}`:'',
     r?`• Precio estimado en la web: ${ars(r[0])} a ${ars(r[1])}`:'• Medida especial, necesito cotización',
     nom?`Soy ${nom}.`:''].filter(Boolean).join('\n');
+  ultimoMsg=t;
   $('wa').href=`https://wa.me/${String(C.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
 }
 
@@ -298,9 +313,25 @@ function prepararDibujo(){
   dibujar=(a,h,m)=>{ult=[a,h,m];draw()};
 }
 
+
+// --- Vista previa del mensaje (solo en modo demo) ---
+function prepararVista(){
+  if(!C.demo)return;
+  const d=$('vista');
+  $('vistaLogo').textContent=C.logoTexto||(C.negocio||'?').slice(0,2).toUpperCase();
+  $('vistaTit').textContent=C.negocio||'WhatsApp del taller';
+  const abrir=(e,msg)=>{e.preventDefault();$('vistaMsg').textContent=msg;d.showModal()};
+  $('wa').addEventListener('click',e=>abrir(e,ultimoMsg));
+  const hola=`Hola ${C.negocio||''}, quería hacer una consulta.`;
+  $('wa2').addEventListener('click',e=>abrir(e,hola));
+  $('waTop').addEventListener('click',e=>abrir(e,hola));
+  $('vistaCerrar').onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d)d.close()});
+}
+
 // --- Arranque ---
 async function iniciar(){
-  armarMarca();prepararDibujo();
+  armarMarca();prepararDibujo();prepararVista();
   try{
     if(C.preciosCsv){const r=await fetch(C.preciosCsv,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo leer la planilla ('+r.status+').');P=cargarPrecios(csvFilas(await r.text()))}
     else if(C.precios)P=cargarPrecios(csvFilas(C.precios));
