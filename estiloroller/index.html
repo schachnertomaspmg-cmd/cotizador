@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cotizador</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, la vidriera de un taller de barrio que se toma en serio
+   IDEA la hoja de presupuesto del taller: medidas, material, total
+   PICTURE la abertura dibujada a escala con la cortina o el toldo puesto, que cambia con cada medida
+   COLOUR fondo blanco, tinta casi negra, color de marca del cliente en franjas, verde WhatsApp solo en el botón
+   TYPE Archivo 800 + DM Sans
+   LAYOUT laptop: controles a la izquierda, dibujo y precio a la derecha; celular: título, dibujo, controles y precio fijo abajo */
+:root{color-scheme:light dark;--brand:#1f4e79;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#5b6168,#a3a9b0);--line:light-dark(#dfe2e6,#2c3036);--panel:light-dark(#f5f6f7,#1b1e22);--wall:light-dark(#ece7df,#26292e);--wa:#128c4a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:8px 16px}
+header.top{background:var(--brand);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:14px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:12px;font-family:Archivo,sans-serif;font-weight:800;font-size:20px}
+.logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:17px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
+.top a{color:#fff;font-weight:700;text-decoration:none;border:1.5px solid rgba(255,255,255,.6);padding:9px 14px;border-radius:999px;white-space:nowrap}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.intro p{margin:8px 0 0;color:var(--soft);max-width:60ch}
+.calc{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:880px){.calc{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.campos{display:grid;gap:16px}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr);gap:12px}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+.unidad{position:relative}
+.unidad span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--soft);font-size:14px;pointer-events:none}
+.unidad input{padding-right:40px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mat{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mat[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.mat i{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line)}
+.mat b{display:block;font-size:14px;font-weight:500;line-height:1.25}
+.mat small{color:var(--soft);font-size:13px}
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;margin:0;font-weight:400}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--brand)}
+.check em{margin-left:auto;font-style:normal;color:var(--soft);white-space:nowrap;font-size:14px}
+.aviso{color:#b3261e;font-size:14px;margin:0}
+.res{display:grid;grid-template-rows:minmax(260px,1fr) auto;gap:0;overflow:hidden;padding:0}
+.fig{position:relative;min-height:280px;background:var(--wall)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.total{padding:18px 20px;display:grid;gap:12px;background:var(--bg);border-top:1px solid var(--line)}
+.precio{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.precio small{display:block;font-family:"DM Sans",sans-serif;font-weight:500;font-size:14px;letter-spacing:0;color:var(--soft)}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:14px 18px;border-radius:12px;min-height:50px}
+.wa:hover{filter:brightness(1.08)}
+.wa[aria-disabled=true]{opacity:.45;pointer-events:none}
+details{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;color:var(--ink)}
+.desg{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.desg td{padding:4px 0;border-bottom:1px solid var(--line)}
+.desg td:last-child{text-align:right;white-space:nowrap}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px}
+.paso{border-top:3px solid var(--brand);padding-top:12px}
+.paso p{margin:6px 0 0;color:var(--soft)}
+.franja{background:var(--brand);color:#fff}
+.franja .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.franja p{margin:6px 0 0;opacity:.9}
+footer{font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.error{background:#fdecea;color:#6b1a14;padding:12px 14px;border-radius:10px}
+@media(max-width:879px){.total{position:sticky;bottom:0;z-index:5;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.08)}.res{overflow:visible}.calc{display:flex;flex-direction:column}.res{order:-1;display:contents}.fig{border-radius:14px;border:1px solid var(--line);order:-1}.total{order:2;border:1px solid var(--line);border-radius:14px 14px 0 0;margin-inline:calc(-1*max(5vw,16px))}}
+@media(max-width:520px){.fig{min-height:210px}.total{gap:8px;padding-top:12px}.top a{padding:8px 12px}.par{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.par .cant{grid-column:1/-1}}
+dialog.vista{border:0;border-radius:16px;padding:0;max-width:min(440px,92vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.vista::backdrop{background:rgba(0,0,0,.5)}
+.vista .cab{background:#075e54;color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center;font-weight:700}
+.vista .cab i{width:34px;height:34px;border-radius:50%;background:#fff;color:#075e54;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.vista .chat{background:light-dark(#efe7dd,#0b141a);padding:18px 14px}
+.vista .burb{background:light-dark(#d9fdd3,#005c4b);color:light-dark(#111b21,#e9edef);border-radius:10px 0 10px 10px;padding:10px 12px;margin-left:auto;max-width:92%;white-space:pre-wrap;font-size:15px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.vista .pie{padding:14px 16px;display:grid;gap:10px;font-size:14px;color:var(--soft)}
+.vista .pie button{font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:11px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo con precios de ejemplo. Los valores no son reales.</div>
+<header class="top"><div class="wrap">
+  <div class="marca"><div class="logo" id="logo"></div><span id="nombre"></span></div>
+  <a id="waTop" href="#">WhatsApp</a>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="intro"><div><h1 id="titulo">Cotizá tu cortina en un minuto</h1><p id="bajada"></p></div></div>
+  <div class="calc">
+    <form class="panel campos" id="form" novalidate>
+      <div class="par">
+        <div><label for="ancho" id="lAncho">Ancho</label><div class="unidad"><input id="ancho" type="number" inputmode="numeric" min="1" step="1" value="160"><span>cm</span></div></div>
+        <div><label for="alto" id="lAlto">Alto</label><div class="unidad"><input id="alto" type="number" inputmode="numeric" min="1" step="1" value="210"><span>cm</span></div></div>
+        <div class="cant"><label for="cant">Cantidad</label><input id="cant" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      </div>
+      <p class="aviso" id="aviso" hidden></p>
+      <div><label id="lMat">Material</label><div class="mats" id="mats" role="group" aria-labelledby="lMat"></div></div>
+      <div class="checks" id="extras"></div>
+      <div class="par" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div><label for="zona">Zona</label><select id="zona"></select></div>
+        <div><label for="cliente">Tu nombre</label><input id="cliente" type="text" autocomplete="name" placeholder="Opcional"></div>
+      </div>
+    </form>
+    <div class="panel res">
+      <div class="fig" id="fig" role="img" aria-label="Dibujo a escala de la medida elegida"></div>
+      <div class="total">
+        <div class="precio" id="precio">…<small id="precioNota">Precio estimado</small></div>
+        <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        <details><summary>Cómo se calcula</summary><table class="desg"><tbody id="desg"></tbody></table><p id="letra"></p></details>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Cómo sigue tu pedido</h2>
+  <div class="pasos">
+    <div class="paso"><h3>1. Cotizás acá</h3><p>Cargás las medidas y el material, y ves el rango de precio al instante.</p></div>
+    <div class="paso"><h3>2. Nos escribís</h3><p>El botón arma el mensaje con tu pedido. Lo mandás por WhatsApp sin volver a escribir nada.</p></div>
+    <div class="paso"><h3 id="paso3t">3. Medimos y confirmamos</h3><p id="paso3">Coordinamos una visita para tomar la medida exacta y te pasamos el precio final.</p></div>
+  </div>
+</div></section>
+
+<section class="band franja"><div class="wrap">
+  <div><h2 id="zonaTit">Zona de trabajo</h2><p id="zonaTxt"></p></div>
+  <a class="wa" id="wa2" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><span id="pie"></span><span id="tel"></span></div></footer>
+
+<dialog class="vista" id="vista" aria-labelledby="vistaTit">
+  <div class="cab"><i id="vistaLogo"></i><span id="vistaTit">WhatsApp del taller</span></div>
+  <div class="chat"><div class="burb" id="vistaMsg"></div></div>
+  <div class="pie"><span>Así le llega el pedido al taller. En la página real, este botón abre WhatsApp con el número del taller y el mensaje ya escrito.</span><button type="button" id="vistaCerrar">Volver al cotizador</button></div>
+</dialog>
+<script src="config.js"></script>
+<script>
+{
+const C = window.COTIZADOR || {};
+const $ = id => document.getElementById(id);
+const ars = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = Object.assign({anchoMin:20,anchoMax:350,altoMin:20,altoMax:350},C.limites||{});
+let P = {materiales:[],adicionales:[],zonas:[],instalacion:null,rango:12};
+let mat = 0, dibujar = () => {}, ultimoMsg = '';
+
+// --- Lectura de la planilla (CSV de Google Sheets publicado) ---
+function csvFilas(t){
+  const f=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);f.push(r);r=[];c=''}
+    else c+=ch}
+  if(c||r.length){r.push(c);f.push(r)}
+  return f.filter(x=>x.some(v=>v.trim()!==''));
+}
+function num(s){
+  s=String(s||'').replace(/[^\d,.\-]/g,'');
+  if(!s)return 0;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');
+  return parseFloat(s)||0;
+}
+function cargarPrecios(filas){
+  const cab=filas[0].map(h=>h.trim().toLowerCase());
+  const col=k=>cab.indexOf(k);
+  const out={materiales:[],adicionales:[],zonas:[],instalacion:null,rango:12};
+  for(const r of filas.slice(1)){
+    const v=k=>col(k)<0?'':(r[col(k)]||'').trim();
+    const tipo=v('tipo').toLowerCase(), item={nombre:v('nombre'),precio:num(v('precio')),minimo:num(v('minimo_m2')),detalle:v('detalle'),color:v('color')};
+    if(!item.nombre)continue;
+    if(tipo=='material')out.materiales.push(item);
+    else if(tipo=='adicional')out.adicionales.push(item);
+    else if(tipo=='zona')out.zonas.push(item);
+    else if(tipo=='instalacion')out.instalacion=item;
+    else if(tipo=='rango')out.rango=item.precio||12;
+  }
+  if(!out.materiales.length)throw new Error('La planilla no tiene filas de tipo "material".');
+  return out;
+}
+
+// --- Datos del negocio ---
+function armarMarca(){
+  document.title=C.negocio?`${C.negocio} · Cotizador`:'Cotizador';
+  if(C.colorPrincipal)document.documentElement.style.setProperty('--brand',C.colorPrincipal);
+  $('nombre').textContent=C.negocio||'';
+  if(C.logoUrl){const i=document.createElement('img');i.src=C.logoUrl;i.alt=C.negocio||'';$('logo').append(i)}
+  else $('logo').textContent=C.logoTexto||(C.negocio||'?').slice(0,2).toUpperCase();
+  if(C.titulo)$('titulo').textContent=C.titulo;
+  $('bajada').textContent=C.bajada||'';
+  $('lAncho').textContent=(C.etiquetas&&C.etiquetas.ancho)||'Ancho';
+  $('lAlto').textContent=(C.etiquetas&&C.etiquetas.alto)||'Alto';
+  if(C.medidasIniciales){$('ancho').value=C.medidasIniciales[0];$('alto').value=C.medidasIniciales[1]}
+  $('zonaTit').textContent=C.zonaTitulo||'Zona de trabajo';
+  $('zonaTxt').textContent=C.zonaTexto||'';
+  if(C.paso3)$('paso3').textContent=C.paso3;
+  $('pie').textContent=`${C.negocio||''}${C.ciudad?' · '+C.ciudad:''}`;
+  $('tel').textContent=C.whatsappVisible?`WhatsApp ${C.whatsappVisible}`:'';
+  $('demo').hidden=!C.demo;
+  if(C.avisoDemo)$('demo').textContent=C.avisoDemo;
+  const base=`https://wa.me/${String(C.whatsapp||'').replace(/\D/g,'')}`;
+  const hola=encodeURIComponent(`Hola ${C.negocio||''}, quería hacer una consulta.`);
+  $('waTop').href=$('wa2').href=`${base}?text=${hola}`;
+}
+function armarControles(){
+  $('mats').innerHTML=P.materiales.map((m,i)=>`<button type="button" class="mat" data-i="${i}" aria-pressed="${i==mat}"><i style="background:${/^#[0-9a-f]{3,8}$/i.test(m.color)?m.color:'#ccc'}"></i><span><b>${esc(m.nombre)}</b><small>${ars(m.precio)} /m²</small></span></button>`).join('');
+  const ex=P.adicionales.map((a,i)=>`<label class="check"><input type="checkbox" data-a="${i}"> ${esc(a.nombre)}<em>+${ars(a.precio)} c/u</em></label>`);
+  if(P.instalacion)ex.unshift(`<label class="check"><input type="checkbox" id="inst" checked> ${esc(P.instalacion.nombre)}<em>+${ars(P.instalacion.precio)} c/u</em></label>`);
+  $('extras').innerHTML=ex.join('');
+  $('zona').innerHTML=P.zonas.map((z,i)=>`<option value="${i}">${esc(z.nombre)}${z.precio?' (+'+ars(z.precio)+')':''}</option>`).join('');
+  $('zona').parentElement.hidden=!P.zonas.length;
+  $('mats').onclick=e=>{const b=e.target.closest('.mat');if(!b)return;mat=+b.dataset.i;document.querySelectorAll('.mat').forEach(x=>x.setAttribute('aria-pressed',x==b));calcular()};
+  $('form').addEventListener('input',calcular);
+  $('form').addEventListener('change',calcular);
+  $('form').addEventListener('submit',e=>e.preventDefault());
+}
+
+// --- Cálculo ---
+function calcular(){
+  const a=num($('ancho').value),h=num($('alto').value),n=Math.max(1,Math.round(num($('cant').value))||1);
+  const m=P.materiales[mat];
+  const fuera=a<L.anchoMin||a>L.anchoMax||h<L.altoMin||h>L.altoMax;
+  $('aviso').hidden=!fuera;
+  $('aviso').textContent=`Cotizamos online de ${L.anchoMin} a ${L.anchoMax} cm de ${$('lAncho').textContent.toLowerCase()} y de ${L.altoMin} a ${L.altoMax} cm de ${$('lAlto').textContent.toLowerCase()}. Para otras medidas escribinos.`;
+  dibujar(a,h,m);
+  if(fuera||!a||!h){$('precio').innerHTML=`Consultanos<small>Medida fuera del rango online</small>`;armarWA(null,a,h,n,m,[]);$('desg').innerHTML='';return}
+  const m2=a*h/10000, fact=Math.max(m2,m.minimo||0);
+  const filas=[[`${m.nombre}: ${fact.toFixed(2).replace('.',',')} m² × ${ars(m.precio)}${fact>m2?' (mínimo facturable)':''} × ${n}`,fact*m.precio*n]];
+  const sel=[];
+  document.querySelectorAll('[data-a]').forEach(c=>{if(c.checked){const x=P.adicionales[c.dataset.a];sel.push(x.nombre);filas.push([`${x.nombre} × ${n}`,x.precio*n])}});
+  const inst=$('inst');
+  if(inst&&inst.checked){filas.push([`${P.instalacion.nombre} × ${n}`,P.instalacion.precio*n]);sel.push('con colocación')}
+  const z=P.zonas[+$('zona').value];
+  if(z&&z.precio)filas.push([`Traslado: ${z.nombre}`,z.precio]);
+  const base=filas.reduce((s,f)=>s+f[1],0);
+  const desde=Math.floor(base/1000)*1000, hasta=Math.ceil(base*(1+P.rango/100)/1000)*1000;
+  $('precio').innerHTML=`${ars(desde)} a ${ars(hasta)}<small>Precio estimado${n>1?' por '+n+' unidades':''}. El final se confirma al medir.</small>`;
+  $('desg').innerHTML=filas.map(f=>`<tr><td>${esc(f[0])}</td><td>${ars(f[1])}</td></tr>`).join('')+`<tr><td><b>Base</b></td><td><b>${ars(base)}</b></td></tr>`;
+  $('letra').textContent=`Mostramos un rango de hasta ${P.rango}% sobre la base porque la medida final la tomamos en tu casa.`;
+  armarWA([desde,hasta],a,h,n,m,sel,z);
+}
+function armarWA(r,a,h,n,m,sel,z){
+  const nom=$('cliente').value.trim();
+  const t=[`Hola ${C.negocio||''}! Quiero pedir un presupuesto:`,
+    `• ${C.producto||'Producto'}: ${m?m.nombre:''}`,
+    `• Medidas: ${a} × ${h} cm${n>1?` (${n} unidades)`:''}`,
+    sel.length?`• Extras: ${sel.join(', ')}`:'',
+    z?`• Zona: ${z.nombre}`:'',
+    r?`• Precio estimado en la web: ${ars(r[0])} a ${ars(r[1])}`:'• Medida especial, necesito cotización',
+    nom?`Soy ${nom}.`:''].filter(Boolean).join('\n');
+  ultimoMsg=t;
+  $('wa').href=`https://wa.me/${String(C.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
+}
+
+// --- Dibujo a escala ---
+function prepararDibujo(){
+  const s=$('fig');
+  let ult=[160,210,null];
+  const draw=()=>{
+    const [a,h,m]=ult, W=s.clientWidth, H=s.clientHeight; if(!W||!H)return;
+    const col=m&&/^#[0-9a-f]{3,8}$/i.test(m.color)?m.color:getComputedStyle(document.documentElement).getPropertyValue('--brand');
+    const pad={t:34,r:46,b:40,l:30};
+    const k=Math.min((W-pad.l-pad.r)/L.anchoMax,(H-pad.t-pad.b)/L.altoMax);
+    const aa=Math.max(10,Math.min(a||0,L.anchoMax)), hh=Math.max(10,Math.min(h||0,L.altoMax));
+    const w=aa*k, hgt=hh*k, x=pad.l+(W-pad.l-pad.r-w)/2, y=pad.t+(H-pad.t-pad.b-hgt)/2;
+    const ink='var(--ink)', soft='var(--soft)';
+    let g='';
+    if(C.dibujo==='toldo'){
+      const yW=pad.t+6, drop=hgt, flare=Math.min(18,w*.06);
+      g+=`<rect x="${x-8}" y="${yW-6}" width="${w+16}" height="8" rx="3" fill="${soft}"/>`;
+      g+=`<path d="M${x},${yW} L${x+w},${yW} L${x+w+flare},${yW+drop} L${x-flare},${yW+drop} Z" fill="${col}"/>`;
+      const st=Math.max(4,Math.round(w/28));
+      for(let i=0;i<st;i+=2){const x0=x+w*i/st,x1=x+w*(i+1)/st,b0=x-flare+(w+2*flare)*i/st,b1=x-flare+(w+2*flare)*(i+1)/st;g+=`<path d="M${x0},${yW} L${x1},${yW} L${b1},${yW+drop} L${b0},${yW+drop} Z" fill="#fff" opacity=".22"/>`}
+      const sc=Math.max(3,Math.round((w+2*flare)/30)), sw=(w+2*flare)/sc;let v=`M${x-flare},${yW+drop}`;
+      for(let i=0;i<sc;i++)v+=` q${sw/2},${16} ${sw},0`;
+      g+=`<path d="${v} Z" fill="${col}"/><path d="${v}" fill="none" stroke="#000" stroke-opacity=".15"/>`;
+      g+=`<rect x="${x-flare}" y="${yW+drop-2}" width="${w+2*flare}" height="4" fill="#000" opacity=".18"/>`;
+      g+=dim(x,yW+drop+28,x+w,yW+drop+28,`${a} cm`,'h')+dim(x+w+flare+18,yW,x+w+flare+18,yW+drop,`${h} cm`,'v');
+    }else{
+      g+=`<rect x="${x-10}" y="${y-10}" width="${w+20}" height="${hgt+20}" rx="3" fill="var(--bg)" stroke="${soft}" stroke-width="2"/>`;
+      g+=`<rect x="${x}" y="${y}" width="${w}" height="${hgt}" fill="#bfe0f2"/>`;
+      g+=`<path d="M${x},${y+hgt*.62} l${w*.35},-${hgt*.2} l${w*.3},${hgt*.12} l${w*.35},-${hgt*.18} V${y+hgt} H${x} Z" fill="#8cbcd6"/>`;
+      const caida=hgt*.78;
+      g+=`<rect id="tela" x="${x}" y="${y}" width="${w}" height="${caida}" fill="${col}" opacity=".94"/>`;
+      g+=`<rect x="${x}" y="${y+caida-5}" width="${w}" height="6" rx="2" fill="#000" opacity=".35"/>`;
+      g+=`<rect x="${x-6}" y="${y-12}" width="${w+12}" height="12" rx="6" fill="${soft}"/>`;
+      g+=`<line x1="${x+w-6}" y1="${y}" x2="${x+w-6}" y2="${y+hgt*.55}" stroke="${soft}" stroke-width="2" stroke-dasharray="2 3"/>`;
+      g+=dim(x,y+hgt+26,x+w,y+hgt+26,`${a} cm`,'h')+dim(x+w+24,y,x+w+24,y+hgt,`${h} cm`,'v');
+    }
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+    function dim(x1,y1,x2,y2,t,o){const tx=o=='h'?`<text x="${(x1+x2)/2}" y="${y1-6}" text-anchor="middle">${esc(t)}</text>`:`<text x="${x1+6}" y="${(y1+y2)/2}" dominant-baseline="middle" transform="rotate(90 ${x1+6} ${(y1+y2)/2})" text-anchor="middle">${esc(t)}</text>`;
+      return `<g style="font:600 14px 'DM Sans',sans-serif;fill:${ink};paint-order:stroke;stroke:var(--wall);stroke-width:4px"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width="1.2"/>${tx}</g>`}
+  };
+  const ro=new ResizeObserver(draw);ro.observe(s);
+  dibujar=(a,h,m)=>{ult=[a,h,m];draw()};
+}
+
+
+// --- Vista previa del mensaje (solo en modo demo) ---
+function prepararVista(){
+  if(!C.demo)return;
+  const d=$('vista');
+  $('vistaLogo').textContent=C.logoTexto||(C.negocio||'?').slice(0,2).toUpperCase();
+  $('vistaTit').textContent=C.negocio||'WhatsApp del taller';
+  const abrir=(e,msg)=>{e.preventDefault();$('vistaMsg').textContent=msg;d.showModal()};
+  $('wa').addEventListener('click',e=>abrir(e,ultimoMsg));
+  const hola=`Hola ${C.negocio||''}, quería hacer una consulta.`;
+  $('wa2').addEventListener('click',e=>abrir(e,hola));
+  $('waTop').addEventListener('click',e=>abrir(e,hola));
+  $('vistaCerrar').onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d)d.close()});
+}
+
+// --- Arranque ---
+async function iniciar(){
+  armarMarca();prepararDibujo();prepararVista();
+  try{
+    if(C.preciosCsv){const r=await fetch(C.preciosCsv,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo leer la planilla ('+r.status+').');P=cargarPrecios(csvFilas(await r.text()))}
+    else if(C.precios)P=cargarPrecios(csvFilas(C.precios));
+    else throw new Error('Falta la planilla de precios en config.js.');
+  }catch(e){
+    if(C.precios){try{P=cargarPrecios(csvFilas(C.precios))}catch(_){}}
+    if(!P.materiales.length){$('form').innerHTML=`<p class="error">${esc(e.message)} Escribinos por WhatsApp y te cotizamos.</p>`;return}
+  }
+  armarControles();calcular();
+}
+iniciar();
+}
+</script>
+</body>
+</html>

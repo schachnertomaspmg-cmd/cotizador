@@ -1,0 +1,14 @@
+tipo,nombre,precio,minimo_m2,color,detalle
+material,Screen 5% blanco,30000,1,#e9e6df,Filtra el sol y deja ver hacia afuera
+material,Screen 3% gris,34000,1,#8a8d91,Filtra más luz que el 5%
+material,Blackout blanco,32000,1,#f3f1ec,Oscurece por completo
+material,Blackout gris oscuro,32000,1,#3b3f45,Oscurece por completo
+material,Translúcida lino,26000,1,#d8c9ad,Tamiza la luz sin oscurecer
+adicional,Motor con control remoto,200000,,,
+adicional,Cenefa de aluminio,25000,,,
+adicional,Cadena metálica,8000,,,
+instalacion,Colocación,15000,,,Por unidad
+zona,Puerto Madryn zona centro,0,,,
+zona,Otros barrios de Puerto Madryn,10000,,,Traslado por pedido
+zona,Fuera de Puerto Madryn,30000,,,Traslado por pedido
+rango,Rango de precio,12,,,Porcentaje que se suma a la base para el máximo
